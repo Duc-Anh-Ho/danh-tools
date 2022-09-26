@@ -10,11 +10,13 @@ Public Sub testOnly()
 ''''''''''''''''''
         Auto.exportAllVBEfiles
 '        Auto.importVBEfiles
-'        Auto.importAllVBEfiles
+'        Auto.deleteAllVBEfiles
+  '      Auto.importAllVBEfiles
 ''''''''''''''''''
 '        System.speedOff
         Set System = Nothing
         Set Auto = Nothing
 End Sub
+
 
 
