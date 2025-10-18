@@ -1,7 +1,7 @@
 Attribute VB_Name = "Shortcuts"
-' Must put Onkey procedure methods in a module for calling as full global scope
+' Check README.md for more information
 Option Explicit
-
+' NOTE: Must put Onkey procedure methods in a module for calling as full global scope
 'METHODS
 Private Sub copyName()
     Dim fileController As FilesController
@@ -236,8 +236,8 @@ Private Sub listAllShapes( _
         Let index = index + 1
     End If
     For Each shp In target
-        Let Selection.Cells(1, 1).Offset(index, 0).NumberFormat = "@"
-        Let Selection.Cells(1, 1).Offset(index, 0).value = shp.name
+        Let Selection.Cells(1, 1).offset(index, 0).NumberFormat = "@"
+        Let Selection.Cells(1, 1).offset(index, 0).value = shp.name
         Let index = index + 1
         If shp.Type = msoGroup Then Call listAllShapes(shp.GroupItems, index)
     Next shp
@@ -255,11 +255,11 @@ Private Sub renameAllShapes( _
     Set target = IIf(target Is Nothing, ActiveSheet.Shapes, target)
     If index = 0 Then Let index = index + 1
     For Each shp In target
-        Let name = Selection.Cells(1, 1).Offset(index, 0).value
+        Let name = Selection.Cells(1, 1).offset(index, 0).value
         If RTrim(name) = vbNullString Then
             Let shp.name = "index_" & index
         Else
-            Let shp.name = Selection.Cells(1, 1).Offset(index, 0).value
+            Let shp.name = Selection.Cells(1, 1).offset(index, 0).value
         End If
         Let index = index + 1
         If shp.Type = msoGroup Then Call renameAllShapes(shp.GroupItems, index)
@@ -461,6 +461,48 @@ SkipGroup:
     ' TODO: Undo Rename
 End Sub
 
+Private Sub groupAllShapes()
+    Dim wb As Workbook: Set wb = ActiveWorkbook
+    Dim ws As Worksheet
+    Dim i As Integer
+    If wb Is Nothing Then Exit Sub
+    If wb.Worksheets.Count = 0 Then Exit Sub
+    Let Application.ScreenUpdating = False
+    For i = wb.Sheets.Count To 1 Step -1
+        Set ws = wb.Sheets(i)
+        If ws.Type = xlWorksheet Then
+            Call ws.Activate
+            Call groupIntersectedShapes(ws)
+        End If
+    Next i
+    Let Application.ScreenUpdating = True
+End Sub
+    
+Private Sub formatFileEnd()
+    Dim wb As Workbook: Set wb = ActiveWorkbook
+    Dim ws As Worksheet
+    Dim i As Integer
+    If wb Is Nothing Then Exit Sub
+    If wb.Worksheets.Count = 0 Then Exit Sub
+    If Not isBackupSaved Then Exit Sub
+    Let Application.ScreenUpdating = False
+    For i = wb.Sheets.Count To 1 Step -1
+        Set ws = wb.Sheets(i)
+        If ws.Type = xlWorksheet Then
+            Call ws.Activate
+            Call ws.Range("A1").Select
+            Call zoomMode100
+            Call convertGroupToImage(ws)
+        End If
+    Next i
+    Let Application.ScreenUpdating = True
+End Sub
+
+'TODO: Refactor
+Private Sub saveBackup()
+    If Not isBackupSaved Then Exit Sub
+End Sub
+
 Private Sub unGroup(group As Variant)
     Dim sh As Shape
     If TypeOf group Is Excel.Shapes Then
@@ -546,40 +588,105 @@ Private Sub formatFileStart()
     Next ws
 End Sub
     
-Private Sub formatFileEnd()
-    Dim wb As Workbook: Set wb = ActiveWorkbook
-    Dim ws As Worksheet
-    Dim i As Integer
-    If wb Is Nothing Then Exit Sub
-    If wb.Worksheets.Count = 0 Then Exit Sub
-    If Not isBackupSaved Then Exit Sub
-    Application.ScreenUpdating = False
-    For i = wb.Sheets.Count To 1 Step -1
-        Set ws = wb.Sheets(i)
-        If ws.Type = xlWorksheet Then
-            Call ws.Activate
-            Call ws.Range("A1").Select
-            Call zoomMode100
-            Call groupIntersectedShapes(ws)
-            Call convertGroupToImage(ws)
-        End If
-    Next i
-    Application.ScreenUpdating = True
-End Sub
-
-Private Sub testShareX()
+Private Sub captureShareX()
     Dim picC As PicturesController
     Set picC = New PicturesController
     Call picC.snipShareX
+'    Call picC.snipShareX("D:\screenshots")
 End Sub
 
-Public Sub test()
-    ' Application.OnKey "^P", "showListWorkbooks"
-    Call testShareX
+Public Sub decreaseWidth(Optional ByRef offset As Byte = 2)
+    Dim obj As Object: Set obj = Selection
+    Select Case True
+        Case TypeOf obj Is Excel.Shape: GoTo changeSize
+        Case TypeOf obj Is Excel.Rectangle: GoTo changeSize
+        Case TypeOf obj Is Excel.Oval: GoTo changeSize
+        Case TypeOf obj Is Excel.GroupObject: GoTo changeSize
+        Case TypeOf obj Is Excel.DrawingObjects: GoTo changeSize
+        Case TypeOf obj Is Excel.Picture: GoTo changeSize
+        Case TypeOf obj Is Excel.line: GoTo changeSize
+        Case TypeOf obj Is Excel.ChartArea: GoTo changeSize
+        ' NO USE
+        Case TypeOf obj Is Excel.Range: Exit Sub
+        Case TypeOf obj Is Excel.PlotArea: Exit Sub
+    End Select
+changeSize:
+    obj.width = obj.width - offset
 End Sub
+
+Public Sub increaseWidth(Optional ByRef offset As Byte = 2)
+    Dim obj As Object: Set obj = Selection
+    Select Case True
+        Case TypeOf obj Is Excel.Shape: GoTo changeSize
+        Case TypeOf obj Is Excel.Rectangle: GoTo changeSize
+        Case TypeOf obj Is Excel.Oval: GoTo changeSize
+        Case TypeOf obj Is Excel.GroupObject: GoTo changeSize
+        Case TypeOf obj Is Excel.DrawingObjects: GoTo changeSize
+        Case TypeOf obj Is Excel.Picture: GoTo changeSize
+        Case TypeOf obj Is Excel.line: GoTo changeSize
+        Case TypeOf obj Is Excel.ChartArea: GoTo changeSize
+        ' NO USE
+        Case TypeOf obj Is Excel.Range: Exit Sub
+        Case TypeOf obj Is Excel.PlotArea: Exit Sub
+    End Select
+changeSize:
+    obj.width = obj.width + offset
+End Sub
+
+Public Sub decreaseHeight(Optional ByRef offset As Byte = 2)
+    Dim obj As Object: Set obj = Selection
+    Select Case True
+        Case TypeOf obj Is Excel.Shape: GoTo changeSize
+        Case TypeOf obj Is Excel.Rectangle: GoTo changeSize
+        Case TypeOf obj Is Excel.Oval: GoTo changeSize
+        Case TypeOf obj Is Excel.GroupObject: GoTo changeSize
+        Case TypeOf obj Is Excel.DrawingObjects: GoTo changeSize
+        Case TypeOf obj Is Excel.Picture: GoTo changeSize
+        Case TypeOf obj Is Excel.line: GoTo changeSize
+        Case TypeOf obj Is Excel.ChartArea: GoTo changeSize
+        ' NO USE
+        Case TypeOf obj Is Excel.Range: Exit Sub
+        Case TypeOf obj Is Excel.PlotArea: Exit Sub
+    End Select
+changeSize:
+    obj.height = obj.height - offset
+End Sub
+
+Public Sub increaseHeight(Optional ByRef offset As Byte = 2)
+    Dim obj As Object: Set obj = Selection
+    Select Case True
+        Case TypeOf obj Is Excel.Shape: GoTo changeSize
+        Case TypeOf obj Is Excel.Rectangle: GoTo changeSize
+        Case TypeOf obj Is Excel.Oval: GoTo changeSize
+        Case TypeOf obj Is Excel.GroupObject: GoTo changeSize
+        Case TypeOf obj Is Excel.DrawingObjects: GoTo changeSize
+        Case TypeOf obj Is Excel.Picture: GoTo changeSize
+        Case TypeOf obj Is Excel.line: GoTo changeSize
+        Case TypeOf obj Is Excel.ChartArea: GoTo changeSize
+        ' NO USE
+        Case TypeOf obj Is Excel.Range: Exit Sub
+        Case TypeOf obj Is Excel.PlotArea: Exit Sub
+    End Select
+changeSize:
+    obj.height = obj.height + offset
+End Sub
+
+Public Sub Test()
+Dim Test2 As Utils_Scripts
+Set Test2 = New Utils_Scripts
+Dim xx As Object: Set xx = Test2.WinSCP
+End Sub
+
+' xxxxx
+
+' Simple check for Windows
+Private Function IsWindows() As Boolean
+    IsWindows = (InStr(1, Application.OperatingSystem, "Windows", vbTextCompare) > 0)
+End Function
 
 ' TODO xxx
 Private Sub storeFormatA1()
     Dim ws As Worksheet
     Set ws = ThisWorkbook.Sheets("formatStored")
 End Sub
+
