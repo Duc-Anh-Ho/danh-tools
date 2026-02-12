@@ -672,9 +672,9 @@ changeSize:
 End Sub
 
 Public Sub Test()
-Dim Test2 As Utils_Scripts
-Set Test2 = New Utils_Scripts
-Dim xx As Object: Set xx = Test2.WinSCP
+' Dim Test2 As Utils_Scripts
+' Set Test2 = New Utils_Scripts
+' Dim xx As Object: Set xx = Test2.WinSCP
 End Sub
 
 ' xxxxx
