@@ -675,6 +675,7 @@ Public Sub Test()
 ' Dim Test2 As Utils_Scripts
 ' Set Test2 = New Utils_Scripts
 ' Dim xx As Object: Set xx = Test2.WinSCP
+Call findShapeIntersectRange
 End Sub
 
 ' xxxxx
@@ -690,3 +691,14 @@ Private Sub storeFormatA1()
     Set ws = ThisWorkbook.Sheets("formatStored")
 End Sub
 
+Private Sub findShapeIntersectRange()
+    Dim picC As PicturesController
+    Set picC = New PicturesController
+    Call picC.selectShapeInRange(picC.OVERLAP_MODE)
+End Sub
+
+Private Sub findShapeInRange()
+    Dim picC As PicturesController
+    Set picC = New PicturesController
+    Call picC.selectShapeInRange(picC.INSIDE_MODE)
+End Sub
