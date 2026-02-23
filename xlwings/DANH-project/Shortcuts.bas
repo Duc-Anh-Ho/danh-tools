@@ -73,6 +73,13 @@ Private Sub sheetSelectP()
     Set sheetC = Nothing
 End Sub
 
+Private Sub sheetFocusRename()
+    Dim sheetC As SheetsController
+    Set sheetC = New SheetsController
+    Call sheetC.focusRename
+    Set sheetC = Nothing
+End Sub
+
 Private Sub shapeMoveAndSize()
     Dim formatC As FormatController
     Set formatC = New FormatController
@@ -688,7 +695,8 @@ Public Sub Test()
 ' Dim Test2 As Utils_Scripts
 ' Set Test2 = New Utils_Scripts
 ' Dim xx As Object: Set xx = Test2.WinSCP
-Call findShapeIntersectRange
+' Call findShapeIntersectRange
+Call sheetFocusRename
 End Sub
 
 ' xxxxx
