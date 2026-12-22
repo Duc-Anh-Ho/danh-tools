@@ -826,7 +826,7 @@ Private Sub createOverlayLabel( _
     Let .backStyle = backStyle
     Let .BorderStyle = hasBorder
     Let .visible = visible
-    Let .zOrder zOrder ' 0: Bring to front
+    .zOrder zOrder ' 0: Bring to front
     End With
     Set overlayLabel = Nothing
 End Sub
